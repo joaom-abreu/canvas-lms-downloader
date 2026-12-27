@@ -22,6 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class CanvasClient {
     private static final String USER_AGENT = "canvas-lms-downloader/1.0";
     private static final int MAX_RETRIES = 3;
+    private static final Duration RESPONSE_TIMEOUT = Duration.ofSeconds(60);
     private static final Pattern NEXT_LINK = Pattern.compile("<([^>]+)>;\\s*rel=\"next\"");
 
     private final URI canvasUri;
@@ -121,7 +122,9 @@ public class CanvasClient {
     }
 
     private HttpResponse<InputStream> send(URI uri) throws IOException, InterruptedException {
-        HttpRequest.Builder request = HttpRequest.newBuilder(uri).header("User-Agent", USER_AGENT);
+        HttpRequest.Builder request = HttpRequest.newBuilder(uri)
+                .timeout(RESPONSE_TIMEOUT)
+                .header("User-Agent", USER_AGENT);
         if (canvasUri.getAuthority().equalsIgnoreCase(uri.getAuthority())) {
             request.header("Authorization", "Bearer " + token);
         }
