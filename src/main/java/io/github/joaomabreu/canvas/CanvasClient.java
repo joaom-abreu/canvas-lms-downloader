@@ -103,15 +103,18 @@ public class CanvasClient {
         }
         if (response.statusCode() != 200) {
             response.body().close();
-            throwError(response.statusCode());
+            throwError(response);
         }
         return response;
     }
 
-    private void throwError(int status) throws IOException {
+    private void throwError(HttpResponse<InputStream> response) throws IOException {
+        int status = response.statusCode();
+        if (status == 401 && response.headers().firstValue("WWW-Authenticate").isPresent()) {
+            throw new InvalidTokenException();
+        }
         switch (status) {
-            case 401 -> throw new InvalidTokenException();
-            case 403 -> throw new IOException("acesso negado (HTTP 403)");
+            case 401, 403 -> throw new IOException("acesso negado (HTTP %d)".formatted(status));
             case 429 -> throw new IOException("limite de requisições do Canvas atingido (HTTP 429)");
             default -> throw new IOException("HTTP " + status);
         }

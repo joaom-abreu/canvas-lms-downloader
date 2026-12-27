@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -134,9 +135,22 @@ class CourseDownloaderTest {
     }
 
     @Test
+    void recordsFileWithoutPermissionAndContinues() throws Exception {
+        canvas.respond(ITEMS, 200, "[" + fileItem(100) + "," + fileItem(200) + "]");
+        canvas.respond("/api/v1/courses/1/files/100", 401, "");
+        respondFile(200, "slides.pdf", "content", UPDATED_AT);
+
+        DownloadSummary summary = downloader.download(COURSE);
+
+        assertEquals(List.of("File 100: acesso negado (HTTP 401)"), summary.failures());
+        assertEquals(List.of(moduleFolder.resolve("slides.pdf")), summary.downloaded());
+    }
+
+    @Test
     void stopsWhenTokenIsInvalid() {
         canvas.respond(ITEMS, 200, "[" + fileItem(100) + "]");
-        canvas.respond("/api/v1/courses/1/files/100", 401, "");
+        canvas.respond("/api/v1/courses/1/files/100", 401, "",
+                Map.of("WWW-Authenticate", "Bearer realm=\"canvas-lms\""));
 
         assertThrows(InvalidTokenException.class, () -> downloader.download(COURSE));
     }

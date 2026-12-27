@@ -110,7 +110,7 @@ class CanvasClientTest {
 
     @Test
     void reportsInvalidTokenOnUnauthorized() {
-        canvas.respond(COURSES, 401, "");
+        canvas.respond(COURSES, 401, "", Map.of("WWW-Authenticate", "Bearer realm=\"canvas-lms\""));
 
         assertThrows(InvalidTokenException.class, () -> client.getCourses());
     }
