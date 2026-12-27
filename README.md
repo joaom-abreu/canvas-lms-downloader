@@ -1,5 +1,7 @@
 # canvas-lms-downloader
 
+[![CI](https://github.com/joaom-abreu/canvas-lms-downloader/actions/workflows/ci.yml/badge.svg)](https://github.com/joaom-abreu/canvas-lms-downloader/actions/workflows/ci.yml)
+
 CLI em Java que baixa os arquivos de uma matéria do Canvas LMS pela API REST, organizados por módulo.
 
 ## Requisitos
