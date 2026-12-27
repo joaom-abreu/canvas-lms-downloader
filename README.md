@@ -1,6 +1,9 @@
 # canvas-lms-downloader
 
 [![CI](https://github.com/joaom-abreu/canvas-lms-downloader/actions/workflows/ci.yml/badge.svg)](https://github.com/joaom-abreu/canvas-lms-downloader/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-3.9+-C71A36?logo=apachemaven&logoColor=white)
+[![Licença](https://img.shields.io/github/license/joaom-abreu/canvas-lms-downloader)](LICENSE)
 
 CLI em Java que baixa os arquivos de uma matéria do Canvas LMS pela API REST, organizados por módulo.
 
@@ -10,6 +13,11 @@ CLI em Java que baixa os arquivos de uma matéria do Canvas LMS pela API REST, o
 - Maven 3.9 ou mais novo
 
 ## Configuração
+
+```bash
+git clone https://github.com/joaom-abreu/canvas-lms-downloader.git
+cd canvas-lms-downloader
+```
 
 Gere um token no Canvas em **Conta > Configurações > Novo token de acesso**. Depois:
 
@@ -25,6 +33,8 @@ source .env
 
 O `.env` está no `.gitignore`. Nunca commite nem compartilhe o token: ele dá acesso à sua conta.
 
+Tokens de aluno expiram em até 30 dias. Quando o programa avisar que o token é inválido ou expirou, gere outro.
+
 ## Uso
 
 ```bash
@@ -39,13 +49,27 @@ mvn -q compile exec:java -Dexec.args="$HOME/Documentos/canvas"
 
 Se o caminho tiver espaços, use aspas simples por dentro: `-Dexec.args="'$HOME/Meus Arquivos'"`.
 
-O programa lista suas matérias, você digita o número de uma e ele salva os arquivos assim:
+O programa lista suas matérias e você digita o número de uma:
 
 ```
-~/canvas/Banco de Dados/1 - Introdução/slides.pdf
+1. Algoritmos
+2. Banco de Dados
+3. Engenharia de Software
+Número da matéria: 2
+1 - Introdução
+  baixado: slides.pdf
+  baixado: plano-de-ensino.pdf
+2 - SQL
+  baixado: lista-1.pdf
+
+Baixados: 3
+Pulados: 0
+Falhas: 0
+Itens não baixados:
+  [Page] Material de apoio - https://canvas.exemplo.com/courses/2/modules/items/9
 ```
 
-No fim, mostra quantos arquivos foram baixados, pulados e quantos falharam. Páginas, tarefas e links externos não são baixados, mas aparecem numa lista com o endereço de cada um.
+Cada módulo vira uma pasta, como `~/canvas/Banco de Dados/1 - Introdução/slides.pdf`. Páginas, tarefas e links externos não são baixados, mas aparecem na lista do fim.
 
 Ao rodar de novo, arquivos com o mesmo tamanho e a mesma data do Canvas são pulados.
 
